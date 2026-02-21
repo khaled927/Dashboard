@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>داشبورد المبيعات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f5f2ee;
+  --surface: #ffffff;
+  --ink: #1a1412;
+  --ink2: #6b5f58;
+  --accent: #c9410a;
+  --accent2: #f0a500;
+  --green: #2d7a4f;
+  --border: #e0d9d3;
+  --shadow: 0 2px 20px rgba(26,20,18,0.08);
+}
+
+body {
+  background: var(--bg);
+  font-family: 'Tajawal', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+/* background texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c9410a' fill-opacity='0.03'%3E%3Ccircle cx='20' cy='20' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+
+/* Header */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.header-left h1 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.header-left h1 span { color: var(--accent); }
+
+.header-left p {
+  color: var(--ink2);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+  font-weight: 300;
+}
+
+.product-badge {
+  background: var(--ink);
+  color: #fff;
+  padding: 0.5rem 1.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+}
+
+/* Total card */
+.total-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.total-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.5s ease both;
+}
+
+.total-card.main-total {
+  background: var(--ink);
+  color: #fff;
+  grid-column: span 1;
+}
+
+.total-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s ease;
+}
+.total-card:hover::after { transform: scaleX(1); transform-origin: left; }
+
+.card-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 0.6rem;
+}
+
+.card-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.main-total .card-value { color: var(--accent2); }
+
+.card-sub {
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+  opacity: 0.6;
+}
+
+/* Reps grid */
+.reps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.2rem;
+}
+
+.rep-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: fadeUp 0.5s ease both;
+}
+
+.rep-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(26,20,18,0.12);
+}
+
+/* rank badge */
+.rank {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.2rem;
+  width: 28px; height: 28px;
+  background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--ink2);
+}
+
+.rank.gold { background: var(--accent2); color: #fff; }
+.rank.silver { background: #aaa; color: #fff; }
+.rank.bronze { background: #cd7f32; color: #fff; }
+
+.rep-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+  padding-right: 2rem;
+}
+
+.avatar {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.rep-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.rep-title { font-size: 0.75rem; color: var(--ink2); }
+
+.rep-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.stat-box {
+  background: var(--bg);
+  padding: 0.8rem;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.stat-lbl {
+  font-size: 0.7rem;
+  color: var(--ink2);
+  font-weight: 500;
+}
+
+/* progress bar */
+.progress-wrap { margin-top: 0.3rem; }
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+.progress-label span:last-child { font-weight: 700; }
+
+.progress-track {
+  height: 8px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+.achieved { color: var(--green); }
+.not-achieved { color: var(--accent); }
+
+/* Chart bar mini */
+.mini-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 40px;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+.bar-month {
+  flex: 1;
+  background: var(--border);
+  min-height: 4px;
+  transition: background 0.2s;
+  position: relative;
+}
+.bar-month:hover { background: var(--accent); }
+.bar-month::after {
+  content: attr(data-month);
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.55rem;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* animation delays for cards */
+.rep-card:nth-child(1) { animation-delay: 0.05s; }
+.rep-card:nth-child(2) { animation-delay: 0.1s; }
+.rep-card:nth-child(3) { animation-delay: 0.15s; }
+.rep-card:nth-child(4) { animation-delay: 0.2s; }
+.rep-card:nth-child(5) { animation-delay: 0.25s; }
+.rep-card:nth-child(6) { animation-delay: 0.3s; }
+.rep-card:nth-child(7) { animation-delay: 0.35s; }
+.total-card:nth-child(1) { animation-delay: 0s; }
+.total-card:nth-child(2) { animation-delay: 0.05s; }
+.total-card:nth-child(3) { animation-delay: 0.1s; }
+
+/* footer */
+.footer {
+  margin-top: 2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ink2);
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .total-section { grid-template-columns: 1fr; }
+  .header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  body { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>لوحة <span>المبيعات</span></h1>
+      <p>تقرير أداء الفريق — الصنف: Product A &nbsp;|&nbsp; فبراير ٢٠٢٦</p>
+    </div>
+    <div class="product-badge">Product A</div>
+  </div>
+
+  <!-- Totals -->
+  <div class="total-section" id="totals"></div>
+
+  <!-- Reps -->
+  <div class="reps-grid" id="repsGrid"></div>
+
+  <div class="footer">آخر تحديث: اليوم، ٢١ فبراير ٢٠٢٦</div>
+</div>
+
+<script>
+const COLORS = ['#c9410a','#2d7a4f','#1d5fa8','#7b3fa0','#b5860d','#c94060','#1d8a8a'];
+
+const reps = [
+  { name: 'أحمد الخالد',   title: 'مندوب أول',    sales: 142000, target: 150000, monthly: [65,72,80,88,95,110,120,135,142,0,0,0] },
+  { name: 'سارة المطيري',  title: 'مندوب مبيعات',  sales: 128000, target: 130000, monthly: [50,60,70,82,90,100,108,118,128,0,0,0] },
+  { name: 'محمد العمري',   title: 'مندوب أول',    sales: 115000, target: 140000, monthly: [40,48,58,65,72,80,90,100,115,0,0,0] },
+  { name: 'نورة السالم',   title: 'مندوب مبيعات',  sales: 109000, target: 110000, monthly: [42,50,60,70,78,85,90,98,109,0,0,0] },
+  { name: 'خالد الرشيد',   title: 'مندوب مبيعات',  sales: 97000,  target: 120000, monthly: [35,40,50,58,65,70,78,85,97,0,0,0] },
+  { name: 'ريم الحربي',    title: 'مندوب جديد',    sales: 83000,  target: 100000, monthly: [20,28,35,42,50,58,65,72,83,0,0,0] },
+  { name: 'فيصل الدوسري',  title: 'مندوب جديد',    sales: 71000,  target: 100000, monthly: [15,22,30,38,45,52,58,65,71,0,0,0] },
+];
+
+// sort by sales desc
+reps.sort((a,b) => b.sales - a.sales);
+
+const totalSales  = reps.reduce((s,r) => s+r.sales, 0);
+const totalTarget = reps.reduce((s,r) => s+r.target, 0);
+const achievers   = reps.filter(r => r.sales >= r.target).length;
+const teamPct     = Math.round(totalSales/totalTarget*100);
+
+function fmt(n) { return n.toLocaleString('ar-SA'); }
+
+// Totals
+const totalsEl = document.getElementById('totals');
+totalsEl.innerHTML = `
+  <div class="total-card main-total">
+    <div class="card-label">إجمالي مبيعات الفريق</div>
+    <div class="card-value">${fmt(totalSales)}</div>
+    <div class="card-sub">ريال — Product A</div>
+  </div>
+  <div class="total-card">
+    <div class="card-label">الهدف الكلي للفريق</div>
+    <div class="card-value">${fmt(totalTarget)}</div>
+    <div class="card-sub">ريال مستهدف</div>
+  </div>
+  <div class="total-card">
+    <div class="card-label">نسبة الإنجاز الكلية</div>
+    <div class="card-value" style="color:${teamPct>=100?'var(--green)':'var(--accent)'}">${teamPct}%</div>
+    <div class="card-sub">${achievers} من ${reps.length} مندوبين حققوا الهدف</div>
+  </div>
+`;
+
+// Reps
+const grid = document.getElementById('repsGrid');
+const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+reps.forEach((rep, i) => {
+  const pct = Math.round(rep.sales / rep.target * 100);
+  const achieved = rep.sales >= rep.target;
+  const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+  const color = COLORS[i];
+
+  // mini chart - use first 9 months (non-zero)
+  const maxVal = Math.max(...rep.monthly.filter(v=>v>0));
+  const bars = rep.monthly.slice(0,9).map((v,mi) => {
+    const h = Math.round((v/maxVal)*100);
+    return `<div class="bar-month" data-month="${months[mi].slice(0,3)}" style="height:${h}%;background:${mi===8?color:'var(--border)'}"></div>`;
+  }).join('');
+
+  const card = document.createElement('div');
+  card.className = 'rep-card';
+  card.innerHTML = `
+    <div class="rank ${rankClass}">${i+1}</div>
+    <div class="rep-header">
+      <div class="avatar" style="background:${color}">${rep.name.charAt(0)}</div>
+      <div>
+        <div class="rep-name">${rep.name}</div>
+        <div class="rep-title">${rep.title}</div>
+      </div>
+    </div>
+    <div class="rep-stats">
+      <div class="stat-box">
+        <div class="stat-num">${fmt(rep.sales)}</div>
+        <div class="stat-lbl">المبيعات الفعلية</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">${fmt(rep.target)}</div>
+        <div class="stat-lbl">الهدف المستهدف</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>الإنجاز</span>
+        <span class="${achieved?'achieved':'not-achieved'}">${pct}% ${achieved?'✓ محقق':'جارٍ'}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" data-pct="${Math.min(pct,100)}" style="background:${color}"></div>
+      </div>
+    </div>
+    <div class="mini-chart">${bars}</div>
+  `;
+  grid.appendChild(card);
+});
+
+// animate progress bars
+setTimeout(() => {
+  document.querySelectorAll('.progress-fill').forEach(el => {
+    el.style.width = el.dataset.pct + '%';
+  });
+}, 300);
+</script>
+</body>
+</html>
